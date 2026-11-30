@@ -195,16 +195,17 @@ footer{background:var(--cream);color:#8a94a6;text-align:center;padding:4px 0 42p
 .mtrack{display:flex;width:max-content;animation:beltscroll 34s linear infinite}
 .marquee:hover .mtrack{animation-play-state:paused}
 @keyframes beltscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.ally{display:flex;align-items:center;gap:11px;flex:none;margin-right:16px;min-height:64px;padding:13px 20px;background:var(--cream);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:#13203a;font-weight:700;font-size:15px;letter-spacing:-.01em;transition:transform .16s ease,box-shadow .18s ease}
-.ally:hover,.ally:focus-visible{transform:translateY(-3px);box-shadow:0 10px 26px rgba(10,22,42,.13);outline:none}
-.ally img{height:30px;width:auto;display:block;flex:none}
+.ally{display:flex;align-items:center;justify-content:center;flex:none;margin-right:48px;padding:4px 2px;text-decoration:none;opacity:.5;transition:opacity .25s ease,transform .18s ease}
+.ally:hover,.ally:focus-visible{opacity:.95;transform:translateY(-2px);outline:none}
+.ally img{height:38px;width:auto;display:block}
+.ally .awm{font-weight:800;color:#8a93a1;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
 .ally .mono{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-family:'Alfa Slab One',serif;font-size:15px;color:#fff;flex:none;line-height:1}
 .ally .atxt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .ally .atxt small{font-weight:600;font-size:11px;color:#8a94a4;letter-spacing:.01em;margin-top:2px}
 .allies .anote{margin-top:24px;font-size:12.5px;color:#9aa3b2}
 .allies .anote a{color:var(--royal)}
 @media(prefers-reduced-motion:reduce){.mtrack{animation:none;flex-wrap:wrap;justify-content:center;width:auto}.ally.clone{display:none}.marquee{-webkit-mask:none;mask:none}}
-@media(max-width:560px){.allies .abox{padding:26px 18px}.ally{padding:11px 15px;font-size:13.5px;min-height:56px}}
+@media(max-width:560px){.allies .abox{padding:26px 18px}.ally{margin-right:32px}.ally img{height:30px}}
 </style>
 </head>
 <body>
@@ -578,12 +579,12 @@ footer{background:var(--cream);color:#8a94a6;text-align:center;padding:4px 0 42p
    Leave url:'#' for ones still being confirmed (they render but don't link out). */
 (function(){
   var PARTNERS = [
-    {name:'WorkInTexas',         tag:'State job board',       url:'https://www.workintexas.com'},
-    {name:'Workforce Solutions', tag:'Hidalgo County',        url:'https://www.wfsolutions.org'},
-    {name:'UTRGV',               tag:'University',            url:'https://www.utrgv.edu'},
-    {name:'South Texas College', tag:'Community college',     url:'https://www.southtexascollege.edu'},
-    {name:'Hop Hire',            tag:'Confirm link',          url:'#'},
-    {name:'12twenty',            tag:'UTRGV career portal',   url:'#'}
+    {name:'WorkInTexas',         logo:'logos/workintexas.png',         url:'https://www.workintexas.com'},
+    {name:'Workforce Solutions', logo:'logos/workforce-solutions.png', url:'https://www.wfsolutions.org'},
+    {name:'UTRGV',               logo:'logos/utrgv.png',               url:'https://www.utrgv.edu'},
+    {name:'South Texas College', logo:'logos/southtexascollege.png',   url:'https://www.southtexascollege.edu'},
+    {name:'Hop Hire',            logo:'logos/hophire.png',             url:'https://hophire.app'},
+    {name:'12twenty',            logo:'logos/12twenty.png',            url:'https://utrgv.12twenty.com'}
   ];
   function hue(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))%360;}return h;}
   function initials(s){var p=s.replace(/[^A-Za-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);var r=(p.slice(0,2).map(function(w){return w[0];}).join(''))||s.slice(0,2);return r.toUpperCase();}
@@ -594,10 +595,9 @@ footer{background:var(--cream);color:#8a94a6;text-align:center;padding:4px 0 42p
     a.className='ally'+(clone?' clone':''); a.href=p.url||'#';
     if(clone){ a.setAttribute('aria-hidden','true'); a.tabIndex=-1; } else { a.setAttribute('aria-label',p.name); }
     if(p.url && p.url!=='#'){ a.target='_blank'; a.rel='noopener noreferrer'; }
-    var mark = p.logo
+    a.innerHTML = p.logo
       ? '<img src="'+esc(p.logo)+'" alt="'+esc(p.name)+'">'
-      : '<span class="mono" style="background:hsl('+hue(p.name)+',52%,42%)">'+esc(initials(p.name))+'</span>';
-    a.innerHTML = mark + '<span class="atxt">'+esc(p.name)+(p.tag?'<small>'+esc(p.tag)+'</small>':'')+'</span>';
+      : '<span class="awm">'+esc(p.name)+'</span>';
     return a;
   }
   // two identical sets so the -50% scroll loops seamlessly
