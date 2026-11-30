@@ -191,16 +191,20 @@ footer{background:var(--cream);color:#8a94a6;text-align:center;padding:4px 0 42p
 .allies .abox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:34px 28px 30px;box-shadow:0 14px 40px rgba(19,32,58,.07);text-align:center}
 .allies h4{font-size:clamp(20px,3.2vw,27px);color:#13203a;margin:0 0 8px}
 .allies .asub{color:#5b6676;font-size:14.5px;max-width:600px;margin:0 auto 26px;line-height:1.55}
-.allyrow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
-.ally{display:flex;align-items:center;gap:11px;min-height:64px;padding:13px 20px;background:var(--cream);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:#13203a;font-weight:700;font-size:15px;letter-spacing:-.01em;filter:grayscale(1);opacity:.8;transition:transform .16s ease,box-shadow .18s ease,filter .22s ease,opacity .22s ease}
-.ally:hover,.ally:focus-visible{transform:translateY(-3px);filter:grayscale(0);opacity:1;box-shadow:0 10px 26px rgba(10,22,42,.13);outline:none}
+.marquee{position:relative;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.mtrack{display:flex;width:max-content;animation:beltscroll 34s linear infinite}
+.marquee:hover .mtrack{animation-play-state:paused}
+@keyframes beltscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ally{display:flex;align-items:center;gap:11px;flex:none;margin-right:16px;min-height:64px;padding:13px 20px;background:var(--cream);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:#13203a;font-weight:700;font-size:15px;letter-spacing:-.01em;transition:transform .16s ease,box-shadow .18s ease}
+.ally:hover,.ally:focus-visible{transform:translateY(-3px);box-shadow:0 10px 26px rgba(10,22,42,.13);outline:none}
 .ally img{height:30px;width:auto;display:block;flex:none}
 .ally .mono{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-family:'Alfa Slab One',serif;font-size:15px;color:#fff;flex:none;line-height:1}
 .ally .atxt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .ally .atxt small{font-weight:600;font-size:11px;color:#8a94a4;letter-spacing:.01em;margin-top:2px}
 .allies .anote{margin-top:24px;font-size:12.5px;color:#9aa3b2}
 .allies .anote a{color:var(--royal)}
-@media(max-width:560px){.allies .abox{padding:26px 18px}.allyrow{gap:10px}.ally{padding:11px 15px;font-size:13.5px;min-height:56px}}
+@media(prefers-reduced-motion:reduce){.mtrack{animation:none;flex-wrap:wrap;justify-content:center;width:auto}.ally.clone{display:none}.marquee{-webkit-mask:none;mask:none}}
+@media(max-width:560px){.allies .abox{padding:26px 18px}.ally{padding:11px 15px;font-size:13.5px;min-height:56px}}
 </style>
 </head>
 <body>
@@ -315,6 +319,15 @@ footer{background:var(--cream);color:#8a94a6;text-align:center;padding:4px 0 42p
       <div class="step"><span class="num">3</span><h3>Get matched</h3><p>See real local jobs ranked by how well they fit you.</p></div>
     </div>
 
+    <section class="allies" id="allies">
+      <div class="abox">
+        <h4 class="slab">Plugged into the whole Valley</h4>
+        <p class="asub">FLC Connect works alongside the Rio Grande Valley organizations already helping students find their footing — tap any one to explore it.</p>
+        <div class="marquee"><div class="mtrack" id="allyrow"></div></div>
+        <p class="anote">Does your organization belong here? <a href="mailto:flc@co.hidalgo.tx.us">Let's connect →</a></p>
+      </div>
+    </section>
+
     <div class="ctaband">
       <h2 class="slab">Your first job starts here.</h2>
       <p>Free for every student in the Rio Grande Valley.</p>
@@ -336,15 +349,6 @@ footer{background:var(--cream);color:#8a94a6;text-align:center;padding:4px 0 42p
       </div>
     </div>
     <script>(function(){try{var b=document.querySelector('.brand img');var s=document.getElementById('council-seal');if(b&&s)s.src=b.src;}catch(e){}})();</script>
-
-    <section class="allies" id="allies">
-      <div class="abox">
-        <h4 class="slab">Allies across the Valley</h4>
-        <p class="asub">We're not in this alone. These Rio Grande Valley organizations are working to keep local talent home — tap any one to see what they offer.</p>
-        <div class="allyrow" id="allyrow"></div>
-        <p class="anote">Does your organization belong here? <a href="mailto:flc@co.hidalgo.tx.us">Let's connect →</a></p>
-      </div>
-    </section>
   </div>
   <footer>
     <div>Hidalgo County Future Leaders Council · FLC Connect</div>
@@ -540,8 +544,8 @@ footer{background:var(--cream);color:#8a94a6;text-align:center;padding:4px 0 42p
     "Your info stays private — only the council and employers you approve can see it. Under 18? A parent or guardian approves before your profile is ever visible.":"Tu información es privada — solo el council y los empleadores que apruebes pueden verla. ¿Menor de 18? Un padre o tutor aprueba antes de que tu perfil sea visible.",
     "Questions?":"¿Preguntas?","Privacy":"Privacidad",
     "FLC Connect is run by the Hidalgo County Future Leaders Council. Your profile, resume and contact info stay private — only the council and employers you approve can see them. Students under 18 need a parent or guardian's approval before a profile becomes visible. We never sell your information. To update or delete your data, email flc@co.hidalgo.tx.us.":"FLC Connect es dirigido por el Hidalgo County Future Leaders Council. Tu perfil, currículum e información de contacto son privados — solo el council y los empleadores que apruebes pueden verlos. Los estudiantes menores de 18 necesitan la aprobación de un padre o tutor antes de que su perfil sea visible. Nunca vendemos tu información. Para actualizar o borrar tus datos, escribe a flc@co.hidalgo.tx.us.",
-    "Allies across the Valley":"Aliados en todo el Valle",
-    "We're not in this alone. These Rio Grande Valley organizations are working to keep local talent home — tap any one to see what they offer.":"No estamos solos en esto. Estas organizaciones del Valle del Río Grande trabajan para mantener el talento local en casa — toca cualquiera para ver lo que ofrecen.",
+    "Plugged into the whole Valley":"Conectados con todo el Valle",
+    "FLC Connect works alongside the Rio Grande Valley organizations already helping students find their footing — tap any one to explore it.":"FLC Connect trabaja junto a las organizaciones del Valle del Río Grande que ya ayudan a los estudiantes a abrirse camino — toca cualquiera para explorarla.",
     "Does your organization belong here?":"¿Tu organización debería estar aquí?",
     "Let's connect →":"Conectemos →",
     "Learn · Serve · Lead":"Aprende · Sirve · Lidera",
@@ -578,23 +582,27 @@ footer{background:var(--cream);color:#8a94a6;text-align:center;padding:4px 0 42p
     {name:'Workforce Solutions', tag:'Hidalgo County',        url:'https://www.wfsolutions.org'},
     {name:'UTRGV',               tag:'University',            url:'https://www.utrgv.edu'},
     {name:'South Texas College', tag:'Community college',     url:'https://www.southtexascollege.edu'},
-    {name:'UP Higher',           tag:'Confirm link',          url:'#'},
-    {name:'1240',                tag:'Confirm link',          url:'#'}
+    {name:'Hop Hire',            tag:'Confirm link',          url:'#'},
+    {name:'12twenty',            tag:'UTRGV career portal',   url:'#'}
   ];
   function hue(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))%360;}return h;}
   function initials(s){var p=s.replace(/[^A-Za-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);var r=(p.slice(0,2).map(function(w){return w[0];}).join(''))||s.slice(0,2);return r.toUpperCase();}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   var row=document.getElementById('allyrow'); if(!row) return;
-  PARTNERS.forEach(function(p){
+  function make(p, clone){
     var a=document.createElement('a');
-    a.className='ally'; a.href=p.url||'#'; a.setAttribute('aria-label',p.name);
+    a.className='ally'+(clone?' clone':''); a.href=p.url||'#';
+    if(clone){ a.setAttribute('aria-hidden','true'); a.tabIndex=-1; } else { a.setAttribute('aria-label',p.name); }
     if(p.url && p.url!=='#'){ a.target='_blank'; a.rel='noopener noreferrer'; }
     var mark = p.logo
       ? '<img src="'+esc(p.logo)+'" alt="'+esc(p.name)+'">'
       : '<span class="mono" style="background:hsl('+hue(p.name)+',52%,42%)">'+esc(initials(p.name))+'</span>';
     a.innerHTML = mark + '<span class="atxt">'+esc(p.name)+(p.tag?'<small>'+esc(p.tag)+'</small>':'')+'</span>';
-    row.appendChild(a);
-  });
+    return a;
+  }
+  // two identical sets so the -50% scroll loops seamlessly
+  PARTNERS.forEach(function(p){ row.appendChild(make(p,false)); });
+  PARTNERS.forEach(function(p){ row.appendChild(make(p,true)); });
 })();
 </script>
 </body>
