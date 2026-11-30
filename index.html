@@ -195,9 +195,13 @@ footer{background:var(--cream);color:#8a94a6;text-align:center;padding:4px 0 42p
 .mtrack{display:flex;width:max-content;animation:beltscroll 34s linear infinite}
 .marquee:hover .mtrack{animation-play-state:paused}
 @keyframes beltscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.ally{display:flex;align-items:center;justify-content:center;flex:none;margin-right:48px;padding:4px 2px;text-decoration:none;opacity:.5;transition:opacity .25s ease,transform .18s ease}
-.ally:hover,.ally:focus-visible{opacity:.95;transform:translateY(-2px);outline:none}
-.ally img{height:38px;width:auto;display:block}
+.ally{position:relative;display:flex;align-items:center;flex:none;margin-right:48px;text-decoration:none;transition:transform .18s ease}
+.ally:hover,.ally:focus-visible{transform:translateY(-2px);outline:none}
+.ally img{height:38px;width:auto;display:block;transition:opacity .28s ease}
+.ally .alogo-g{opacity:.5}
+.ally .alogo-c{position:absolute;left:0;top:0;opacity:0}
+.ally:hover .alogo-g,.ally:focus-visible .alogo-g{opacity:0}
+.ally:hover .alogo-c,.ally:focus-visible .alogo-c{opacity:1}
 .ally .awm{font-weight:800;color:#8a93a1;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
 .ally .mono{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-family:'Alfa Slab One',serif;font-size:15px;color:#fff;flex:none;line-height:1}
 .ally .atxt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
@@ -595,9 +599,13 @@ footer{background:var(--cream);color:#8a94a6;text-align:center;padding:4px 0 42p
     a.className='ally'+(clone?' clone':''); a.href=p.url||'#';
     if(clone){ a.setAttribute('aria-hidden','true'); a.tabIndex=-1; } else { a.setAttribute('aria-label',p.name); }
     if(p.url && p.url!=='#'){ a.target='_blank'; a.rel='noopener noreferrer'; }
-    a.innerHTML = p.logo
-      ? '<img src="'+esc(p.logo)+'" alt="'+esc(p.name)+'">'
-      : '<span class="awm">'+esc(p.name)+'</span>';
+    if(p.logo){
+      var csrc=p.logo.replace('.png','-c.png');
+      a.innerHTML='<img class="alogo-g" src="'+esc(p.logo)+'" alt="'+esc(p.name)+'">'+
+                  '<img class="alogo-c" src="'+esc(csrc)+'" alt="" aria-hidden="true">';
+    } else {
+      a.innerHTML='<span class="awm">'+esc(p.name)+'</span>';
+    }
     return a;
   }
   // two identical sets so the -50% scroll loops seamlessly
