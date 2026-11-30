@@ -238,6 +238,24 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(198,158,85,.18
 .hide{display:none}
 .foot{padding:30px 0;color:var(--muted);font-size:13px;text-align:center}
 .locked{filter:blur(5px);user-select:none;pointer-events:none}
+/* settings page */
+.setwrap{max-width:620px;margin:0 auto}
+.setbar{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.seth{font-size:24px;margin:0}
+.setcard{margin-bottom:16px}
+.seclabel{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--royal);margin:0 0 12px}
+.setacct{display:flex;align-items:center;gap:14px}
+.setav{width:54px;height:54px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0}
+.setname{font-weight:800;font-size:16px}
+.setemail{color:var(--muted);font-size:13.5px;word-break:break-all}
+.setrole{color:var(--muted);font-size:12px;text-transform:capitalize;margin-top:1px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.setrow-t{font-weight:700;font-size:14.5px}
+.langpick{display:flex;gap:8px;flex-shrink:0}
+.switch{position:relative;width:48px;height:28px;border-radius:999px;border:0;background:#cfd6e2;cursor:pointer;transition:background .18s;flex-shrink:0}
+.switch span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .18s}
+.switch.on{background:var(--ok)}
+.switch.on span{left:23px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -358,6 +376,7 @@ function render(){
     if(STATE.loading){ app.innerHTML = shell(`<div class="center" style="padding:60px">Loading…</div>`); return; }
     if(!STATE.session){ return renderAuth(); }
     if(!STATE.profile){ return renderPickRole(); }
+    if(location.hash==='#/settings'){ return renderSettings(); }
     const r = STATE.profile.role;
     if(r==='student') return renderStudent().catch(showFatal);
     if(r==='employer') return renderEmployer().catch(showFatal);
@@ -383,7 +402,8 @@ function shell(inner, opts={}){
     nav = `<div class="usermenu">
       <button class="avatarbtn" data-act="usermenu" aria-label="Account menu">${esc(initials)}</button>
       <div class="usermenu-pop hide" id="usermenu-pop">
-        <div class="uhead"><strong class="small">${esc(p.full_name||'Signed in')}</strong><div class="muted small" style="text-transform:capitalize">${esc(p.role)}</div></div>
+        <div class="uhead"><strong class="small">${esc(p.full_name||'Signed in')}</strong><div class="muted small" style="word-break:break-all">${esc((STATE.session.user&&STATE.session.user.email)||'')}</div><div class="muted small" style="text-transform:capitalize">${esc(p.role)}</div></div>
+        <button class="menuitem" data-act="go" data-h="#/settings">Settings</button>
         <button class="menuitem" data-act="signout">Sign out</button>
       </div>
     </div>`;
@@ -397,6 +417,100 @@ function shell(inner, opts={}){
   </div></header>
   <main class="wrap view-in" style="padding:22px 20px 40px">${inner}</main>
   <div class="foot">Hidalgo County Future Leaders Council · FLC Connect</div>`;
+}
+
+// ====== SETTINGS ======
+function renderSettings(){
+  const p = STATE.profile || {};
+  const email = (STATE.session && STATE.session.user && STATE.session.user.email) || '';
+  const initial = ((p.full_name||email||'?').trim()[0]||'?').toUpperCase();
+  const notify = (p.notify_jobs !== false); // default on
+  app.innerHTML = shell(`
+    <div class="setwrap">
+      <div class="setbar">
+        <button class="btn ghost sm" data-act="go" data-h="#/home">← Back</button>
+        <h1 class="seth">Settings</h1>
+      </div>
+
+      <div class="card setcard">
+        <div class="setacct">
+          <div class="setav">${esc(initial)}</div>
+          <div>
+            <div class="setname">${esc(p.full_name||'Your account')}</div>
+            <div class="setemail">${esc(email)}</div>
+            <div class="setrole">${esc(p.role||'')}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card setcard">
+        <h3 class="seclabel">Change password</h3>
+        <form data-form="chpass">
+          <label>Current password</label><input name="current" type="password" autocomplete="current-password" required>
+          <label>New password (min 6 characters)</label><input name="newpass" type="password" minlength="6" autocomplete="new-password" required>
+          <label>Confirm new password</label><input name="confirm" type="password" minlength="6" autocomplete="new-password" required>
+          <div style="margin-top:14px"><button class="btn gold" type="submit">Update password</button></div>
+        </form>
+      </div>
+
+      <div class="card setcard">
+        <h3 class="seclabel">Change email</h3>
+        <p class="small muted" style="margin:0 0 10px">We'll send a confirmation link to the new address. Your email changes once you confirm it.</p>
+        <form data-form="chemail">
+          <label>New email</label><input name="email" type="email" required>
+          <div style="margin-top:14px"><button class="btn gold" type="submit">Update email</button></div>
+        </form>
+      </div>
+
+      <div class="card setcard">
+        <h3 class="seclabel">Notifications</h3>
+        <div class="setrow">
+          <div><div class="setrow-t">Email me about new job matches</div><div class="small muted">Get an email when new local jobs match your profile.</div></div>
+          <button class="switch ${notify?'on':''}" data-act="togglenotify" role="switch" aria-checked="${notify}" aria-label="Email me about new job matches"><span></span></button>
+        </div>
+      </div>
+
+      <div class="card setcard">
+        <h3 class="seclabel">Language</h3>
+        <div class="setrow">
+          <div class="setrow-t">Choose your language</div>
+          <div class="langpick">
+            <button class="btn ghost sm" data-lang="en">English</button>
+            <button class="btn ghost sm" data-lang="es">Español</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card setcard">
+        <button class="btn ghost" data-act="signout">Sign out</button>
+      </div>
+    </div>
+  `);
+}
+async function doChangePassword(fd){
+  if(fd.newpass !== fd.confirm) throw new Error("Passwords don't match.");
+  const email = STATE.session.user.email;
+  const { error:ve } = await sb.auth.signInWithPassword({ email, password:fd.current });
+  if(ve) throw new Error('Current password is incorrect.');
+  const { error } = await sb.auth.updateUser({ password:fd.newpass });
+  if(error) throw error;
+  toast('ok','Password updated.');
+  location.hash='#/settings'; renderSettings();
+}
+async function doChangeEmail(fd){
+  const { error } = await sb.auth.updateUser({ email:fd.email });
+  if(error) throw error;
+  toast('ok','We sent a confirmation link to your new email.');
+  renderSettings();
+}
+async function toggleNotify(btn){
+  const uid = STATE.session.user.id;
+  const next = !(STATE.profile && STATE.profile.notify_jobs !== false);
+  const { error } = await sb.from('profiles').update({ notify_jobs: next }).eq('id', uid);
+  if(error){ toast('err','Could not save — run flc-connect-settings.sql in Supabase first.'); return; }
+  if(STATE.profile) STATE.profile.notify_jobs = next;
+  toast('ok','Preference saved.');
+  renderSettings();
 }
 
 // ====== PUBLIC LANDING ======
@@ -1392,6 +1506,8 @@ document.addEventListener('submit', async (ev)=>{
     else if(kind==='employer') await saveEmployer(f, fd);
     else if(kind==='opening') await saveOpening(f, fd);
     else if(kind==='cjob') await saveCouncilJob(f, fd);
+    else if(kind==='chpass') await doChangePassword(fd);
+    else if(kind==='chemail') await doChangeEmail(fd);
   }catch(err){ setFlash('err', err.message||String(err)); render(); }
   finally{ if(btn)btn.disabled=false; }
 });
@@ -1407,6 +1523,7 @@ document.addEventListener('click', async (ev)=>{
     if(act==='editprofile'){ STU.editing=true; STU.skillsDraft=((STU.data&&STU.data.skills)||[]).slice(); return renderStudent(); }
     if(act==='canceledit'){ STU.editing=false; STU.skillsDraft=null; return renderStudent(); }
     if(act==='usermenu'){ const m=document.getElementById('usermenu-pop'); if(m) m.classList.toggle('hide'); return; }
+    if(act==='togglenotify') return toggleNotify(t);
     if(act==='signout') return signOut();
     if(act==='go'){ location.hash=t.getAttribute('data-h'); return render(); }
     if(act==='stab'){ STU.tab=t.getAttribute('data-t'); return renderStudent(); }
@@ -1709,6 +1826,12 @@ boot();
     "Questionnaire":"Cuestionario","Looking for":"Busca","Fields":"Áreas","Status":"Estatus","Timeline":"Cuándo","Can work in U.S.":"Puede trabajar en EE.UU.","Resume confidence":"Confianza en currículum","Interview confidence":"Confianza en entrevistas","Wants help with":"Quiere ayuda con",
     "School":"Escuela","Graduation":"Graduación","Job types":"Tipos de trabajo","Interests":"Intereses","About":"Sobre","Guardian":"Tutor","Phone":"Teléfono","Active":"Activo","Paused":"Pausado","Open resume (PDF)":"Abrir currículum (PDF)","No resume uploaded":"Sin currículum",
     "Profile saved.":"Perfil guardado.","Photo saved.":"Foto guardada.","Thanks! Your answers are saved.":"¡Gracias! Tus respuestas se guardaron.","Loading…":"Cargando…","Signed in":"Sesión iniciada",
+    "Settings":"Configuración","← Back":"← Volver","Your account":"Tu cuenta","Change password":"Cambiar contraseña",
+    "Current password":"Contraseña actual","New password (min 6 characters)":"Nueva contraseña (mín. 6 caracteres)","Confirm new password":"Confirmar nueva contraseña","Update password":"Actualizar contraseña",
+    "Change email":"Cambiar correo","We'll send a confirmation link to the new address. Your email changes once you confirm it.":"Te enviaremos un enlace de confirmación al nuevo correo. Tu correo cambia cuando lo confirmes.","New email":"Nuevo correo","Update email":"Actualizar correo",
+    "Notifications":"Notificaciones","Email me about new job matches":"Avísame por correo de nuevos trabajos","Get an email when new local jobs match your profile.":"Recibe un correo cuando haya nuevos trabajos locales que vayan con tu perfil.",
+    "Language":"Idioma","Choose your language":"Elige tu idioma","Sign out":"Cerrar sesión",
+    "Password updated.":"Contraseña actualizada.","Passwords don't match.":"Las contraseñas no coinciden.","Current password is incorrect.":"La contraseña actual es incorrecta.","We sent a confirmation link to your new email.":"Te enviamos un enlace de confirmación a tu nuevo correo.","Preference saved.":"Preferencia guardada.","Could not save — run flc-connect-settings.sql in Supabase first.":"No se pudo guardar — corre flc-connect-settings.sql en Supabase primero.",
     "No jobs in the feed yet. Once jobs are loaded, your best matches show up here, ranked by how well they fit you.":"Aún no hay trabajos en el feed. Cuando se carguen, tus mejores matches aparecerán aquí, ordenados según qué tan bien van contigo."
   };
   var EN={}; for(var k in ES){ if(ES.hasOwnProperty(k)) EN[ES[k]]=k; }
@@ -1730,7 +1853,7 @@ boot();
     else { stopObs(); document.documentElement.lang='en'; tx(EN); }
     setBtn(); try{ localStorage.setItem('flc_lang',lang); }catch(e){}
   }
-  document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('#langtoggle'); if(b){ e.preventDefault(); setLang(document.documentElement.lang==='es'?'en':'es'); } });
+  document.addEventListener('click', function(e){ var b=e.target.closest&&e.target.closest('#langtoggle,[data-lang]'); if(b){ e.preventDefault(); var want=b.hasAttribute('data-lang')?b.getAttribute('data-lang'):(document.documentElement.lang==='es'?'en':'es'); setLang(want); } });
   var saved='en'; try{ saved=localStorage.getItem('flc_lang')||'en'; }catch(e){}
   if(saved==='es'){ document.documentElement.lang='es'; tx(ES); startObs(); }
   setBtn();
