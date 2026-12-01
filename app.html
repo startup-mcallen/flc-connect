@@ -1421,7 +1421,7 @@ async function checkResume(){
     let text='';
     for(let i=1;i<=pdf.numPages;i++){ const pg=await pdf.getPage(i); const c=await pg.getTextContent(); text+=' '+c.items.map(x=>x.str).join(' '); }
     const kw=extractKeywords(text);
-    try{ await sb.from('students').update({resume_keywords:kw}).eq('id',STATE.session.user.id); if(STU.data) STU.data.resume_keywords=kw; }catch(_){}
+    try{ await sb.from('students').upsert({id:STATE.session.user.id, resume_keywords:kw}, {onConflict:'id'}); if(STU.data) STU.data.resume_keywords=kw; }catch(_){}
     if(box) box.innerHTML = analyzeResume(text);
     toast('ok', `Saved ${kw.length} keywords from your resume — your matches just got sharper.`);
   }catch(e){ if(box) box.innerHTML='<p class="small" style="color:var(--bad)">Could not read the PDF ('+esc(e.message||e)+'). If it is a scanned image, save a text-based PDF and try again.</p>'; }
@@ -1630,7 +1630,7 @@ async function saveStudent(form, fd){
     guardian_name:fd.guardian_name||null, guardian_email:fd.guardian_email||null,
     updated_at:new Date().toISOString()
   };
-  const { error } = await sb.from('students').update(payload).eq('id',uid);
+  const { error } = await sb.from('students').upsert({ id:uid, ...payload }, { onConflict:'id' });
   if(error) throw error;
   await sb.from('student_contacts').upsert({student_id:uid, email:fd.c_email||null, phone:fd.c_phone||null});
   STU.editing=false; STU.skillsDraft=null; STU.tab='profile';
@@ -1647,7 +1647,7 @@ async function uploadPhoto(file){
   if(el){ const r=new FileReader(); r.onload=function(){ el.innerHTML='<img src="'+r.result+'" alt="">'; }; r.readAsDataURL(file); }
   const { error } = await sb.storage.from('avatars').upload(path, file, {upsert:true, contentType:file.type});
   if(error){ toast('err','Photo upload failed — run flc-connect-profile.sql in Supabase. ('+error.message+')'); return; }
-  const upd = await sb.from('students').update({photo_path:path}).eq('id',uid);
+  const upd = await sb.from('students').upsert({id:uid, photo_path:path}, {onConflict:'id'});
   if(upd.error){ toast('err','Could not save photo — run flc-connect-profile.sql in Supabase. ('+upd.error.message+')'); return; }
   if(STU.data) STU.data.photo_path=path;
   try{ const { data } = await sb.storage.from('avatars').createSignedUrl(path,3600); STU.photoUrl=data&&data.signedUrl; }catch(_){}
@@ -1692,7 +1692,7 @@ async function uploadResume(file){
   if(box) box.innerHTML='<p class="small muted">Uploading…</p>';
   const { error } = await sb.storage.from('resumes').upload(path, file, {upsert:true, contentType:'application/pdf'});
   if(error){ toast('err',error.message); if(box&&STU.data) box.innerHTML=resumeBox(STU.data); return; }
-  await sb.from('students').update({resume_path:path}).eq('id',uid);
+  await sb.from('students').upsert({id:uid, resume_path:path}, {onConflict:'id'});
   if(STU.data) STU.data.resume_path=path;
   // Only refresh the resume area — never re-render the whole form, so anything the
   // student typed but hasn't saved yet (and their saved info) stays exactly as it is.
